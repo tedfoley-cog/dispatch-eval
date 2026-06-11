@@ -435,6 +435,20 @@ class IncidentRead(IncidentBase):
     workflow_instances: list[WorkflowInstanceRead] | None = []
 
 
+class ProjectOpenIncidentCount(DispatchBase):
+    """Count of open incidents for a single project."""
+
+    project_id: int
+    project_name: str
+    count: int
+
+
+class OpenIncidentCountResponse(DispatchBase):
+    """Response model for the open incident count per project endpoint."""
+
+    items: list[ProjectOpenIncidentCount] = []
+
+
 class IncidentExpandedPagination(Pagination):
     """Pydantic model for paginated expanded incident results."""
 
