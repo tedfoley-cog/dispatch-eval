@@ -223,6 +223,7 @@ class Incident(Base, TimeStampMixin, ProjectMixin):
     notifications_group = relationship("Group", foreign_keys=[notifications_group_id])
 
     summary = Column(String, nullable=True)
+    external_reference_url = Column(String, nullable=True)
 
     @hybrid_property
     def total_cost(self):
@@ -311,6 +312,7 @@ class IncidentCreate(IncidentBase):
 
     commander: ParticipantUpdate | None = None
     commander_email: str | None = None
+    external_reference_url: str | None = None
     incident_priority: IncidentPriorityCreate | None = None
     incident_severity: IncidentSeverityCreate | None = None
     incident_type: IncidentTypeCreate | None = None
@@ -351,6 +353,7 @@ class IncidentReadMinimal(IncidentBase):
     stable_at: datetime | None = None
     storage: StorageRead | None = None
     summary: str | None = None
+    external_reference_url: str | None = None
     tags: list[TagRead] | None = []
     tasks: list[TaskReadMinimal] | None = []
     total_cost: float | None = None
@@ -369,6 +372,7 @@ class IncidentUpdate(IncidentBase):
     incident_priority: IncidentPriorityBase
     incident_severity: IncidentSeverityBase
     incident_type: IncidentTypeBase
+    external_reference_url: str | None = None
     reported_at: datetime | None = None
     reporter: ParticipantUpdate | None = None
     stable_at: datetime | None = None
@@ -427,6 +431,7 @@ class IncidentRead(IncidentBase):
     stable_at: datetime | None = None
     storage: StorageRead | None = None
     summary: str | None = None
+    external_reference_url: str | None = None
     tags: list[TagRead] | None = []
     tasks: list[TaskRead] | None = []
     terms: list[TermRead] | None = []
