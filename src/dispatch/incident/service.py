@@ -9,6 +9,7 @@ import logging
 from datetime import datetime, timedelta
 
 from pydantic import ValidationError
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from dispatch.case import service as case_service
@@ -95,12 +96,14 @@ def get_by_name_or_raise(
     incident = get_by_name(db_session=db_session, project_id=project_id, name=incident_in.name)
 
     if not incident:
-        raise ValidationError([
-            {
-                "msg": "Incident not found.",
-                "loc": "name",
-            }
-        ])
+        raise ValidationError(
+            [
+                {
+                    "msg": "Incident not found.",
+                    "loc": "name",
+                }
+            ]
+        )
     return incident
 
 
@@ -119,6 +122,20 @@ def get_all_by_status(
         .filter(Incident.project_id == project_id)
         .all()
     )
+
+
+def get_open_count_by_project(*, db_session: Session) -> list[dict]:
+    """Returns the count of open incidents grouped by project."""
+    from dispatch.project.models import Project
+
+    results = (
+        db_session.query(Project.id, Project.name, func.count(Incident.id))
+        .join(Incident, Incident.project_id == Project.id)
+        .filter(Incident.status != IncidentStatus.closed)
+        .group_by(Project.id, Project.name)
+        .all()
+    )
+    return [{"project_id": row[0], "project_name": row[1], "count": row[2]} for row in results]
 
 
 def get_all_last_x_hours(*, db_session: Session, hours: int) -> list[Incident | None]:
