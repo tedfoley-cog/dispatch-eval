@@ -52,7 +52,7 @@ from .models import (
     IncidentRead,
     IncidentUpdate,
 )
-from .service import create, delete, get, update
+from .service import create, delete, get, get_open_count_by_project, update
 
 log = logging.getLogger(__name__)
 
@@ -529,6 +529,14 @@ def get_month_range(relative):
     month_start = relative_month.replace(day=1)
     month_end = relative_month.replace(day=month_end_day)
     return month_start, month_end
+
+
+@router.get("/metrics/open-count", summary="Gets the count of open incidents per project.")
+def get_incident_open_count(
+    db_session: DbSession,
+):
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    return get_open_count_by_project(db_session=db_session)
 
 
 @router.get("/metric/forecast", summary="Gets incident forecast data.")
