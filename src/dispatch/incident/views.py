@@ -52,7 +52,7 @@ from .models import (
     IncidentRead,
     IncidentUpdate,
 )
-from .service import create, delete, get, update
+from .service import create, delete, get, get_open_incident_count_per_project, update
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +97,19 @@ def get_incidents(
         }
         return json.loads(IncidentExpandedPagination(**pagination).json(include=include_fields))
     return json.loads(IncidentPagination(**pagination).json())
+
+
+@router.get("/metrics/open-count", summary="Gets the count of open incidents per project.")
+def get_open_incident_count(
+    db_session: DbSession,
+    current_user: CurrentUser,
+):
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    results = get_open_incident_count_per_project(db_session=db_session)
+    return [
+        {"project_id": project_id, "project_name": project_name, "count": count}
+        for project_id, project_name, count in results
+    ]
 
 
 @router.get(
