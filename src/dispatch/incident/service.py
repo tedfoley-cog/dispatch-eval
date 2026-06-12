@@ -423,6 +423,29 @@ def update(*, db_session: Session, incident: Incident, incident_in: IncidentUpda
     return incident
 
 
+def get_open_count_per_project(*, db_session: Session) -> list[dict]:
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    from sqlalchemy import func
+    from dispatch.project.models import Project
+
+    results = (
+        db_session.query(
+            Project.id.label("project_id"),
+            Project.name.label("project_name"),
+            func.count(Incident.id).label("count"),
+        )
+        .join(Incident, Incident.project_id == Project.id)
+        .filter(Incident.status != IncidentStatus.closed)
+        .group_by(Project.id, Project.name)
+        .all()
+    )
+
+    return [
+        {"project_id": r.project_id, "project_name": r.project_name, "count": r.count}
+        for r in results
+    ]
+
+
 def delete(*, db_session: Session, incident_id: int):
     """Deletes an existing incident."""
     db_session.query(Incident).filter(Incident.id == incident_id).delete()
