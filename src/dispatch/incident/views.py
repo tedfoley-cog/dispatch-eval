@@ -52,7 +52,7 @@ from .models import (
     IncidentRead,
     IncidentUpdate,
 )
-from .service import create, delete, get, update
+from .service import create, delete, get, get_open_incident_count_per_project, update
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +97,19 @@ def get_incidents(
         }
         return json.loads(IncidentExpandedPagination(**pagination).json(include=include_fields))
     return json.loads(IncidentPagination(**pagination).json())
+
+
+@router.get("/metrics/open-count", summary="Gets the count of open incidents per project.")
+def get_open_incident_count(
+    db_session: DbSession,
+    current_user: CurrentUser,
+):
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    results = get_open_incident_count_per_project(db_session=db_session)
+    return [
+        {"project_id": project_id, "project_name": project_name, "count": count}
+        for project_id, project_name, count in results
+    ]
 
 
 @router.get(
@@ -362,8 +375,9 @@ def create_tactical_report(
         organization_slug=organization,
     )
 
+
 @router.get(
-    '/{incident_id}/report/tactical/generate',
+    "/{incident_id}/report/tactical/generate",
     summary="Auto-generate a tactical report based on Slack conversation contents.",
     dependencies=[Depends(PermissionsDependency([IncidentEditPermission]))],
 )
@@ -375,19 +389,26 @@ def generate_tactical_report(
     Auto-generate a tactical report. Requires an enabled Artificial Intelligence Plugin
     """
     if not current_incident.conversation or not current_incident.conversation.channel_id:
-        return TacticalReportResponse(error_message = f"No channel id found for incident {current_incident.id}")
+        return TacticalReportResponse(
+            error_message=f"No channel id found for incident {current_incident.id}"
+        )
     response = ai_service.generate_tactical_report(
-        db_session=db_session,
-        incident=current_incident,
-        project=current_incident.project
+        db_session=db_session, incident=current_incident, project=current_incident.project
     )
     if not response.tactical_report:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=[{"msg": (response.error_message if response.error_message else "Unknown error generating tactical report.")}],
+            detail=[
+                {
+                    "msg": (
+                        response.error_message
+                        if response.error_message
+                        else "Unknown error generating tactical report."
+                    )
+                }
+            ],
         )
     return response
-
 
 
 @router.post(

@@ -95,13 +95,29 @@ def get_by_name_or_raise(
     incident = get_by_name(db_session=db_session, project_id=project_id, name=incident_in.name)
 
     if not incident:
-        raise ValidationError([
-            {
-                "msg": "Incident not found.",
-                "loc": "name",
-            }
-        ])
+        raise ValidationError(
+            [
+                {
+                    "msg": "Incident not found.",
+                    "loc": "name",
+                }
+            ]
+        )
     return incident
+
+
+def get_open_incident_count_per_project(*, db_session: Session) -> list[tuple[int, str, int]]:
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    from dispatch.project.models import Project
+    from sqlalchemy import func
+
+    return (
+        db_session.query(Project.id, Project.name, func.count(Incident.id))
+        .join(Incident, Incident.project_id == Project.id)
+        .filter(Incident.status != IncidentStatus.closed)
+        .group_by(Project.id, Project.name)
+        .all()
+    )
 
 
 def get_all(*, db_session: Session, project_id: int) -> list[Incident | None]:
