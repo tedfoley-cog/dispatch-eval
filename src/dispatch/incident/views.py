@@ -52,7 +52,7 @@ from .models import (
     IncidentRead,
     IncidentUpdate,
 )
-from .service import create, delete, get, update
+from .service import create, delete, get, get_open_count_by_project, update
 
 log = logging.getLogger(__name__)
 
@@ -591,6 +591,19 @@ def get_incident_forecast(
             {"name": "Actual", "data": actual[1:]},
         ],
     }
+
+
+@router.get("/metrics/open-count", summary="Gets the count of open incidents per project.")
+def get_open_incident_counts(
+    db_session: DbSession,
+    current_user: CurrentUser,
+):
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    rows = get_open_count_by_project(db_session=db_session)
+    return [
+        {"project_id": project_id, "project_name": project_name, "count": count}
+        for project_id, project_name, count in rows
+    ]
 
 
 @router.get(
