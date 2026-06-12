@@ -95,12 +95,14 @@ def get_by_name_or_raise(
     incident = get_by_name(db_session=db_session, project_id=project_id, name=incident_in.name)
 
     if not incident:
-        raise ValidationError([
-            {
-                "msg": "Incident not found.",
-                "loc": "name",
-            }
-        ])
+        raise ValidationError(
+            [
+                {
+                    "msg": "Incident not found.",
+                    "loc": "name",
+                }
+            ]
+        )
     return incident
 
 
@@ -196,6 +198,7 @@ def create(*, db_session: Session, incident_in: IncidentCreate) -> Incident:
     # We create the incident
     incident = Incident(
         description=incident_in.description,
+        external_reference_url=incident_in.external_reference_url,
         incident_priority=incident_priority,
         incident_severity=incident_severity,
         incident_type=incident_type,
