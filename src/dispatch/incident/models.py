@@ -223,6 +223,7 @@ class Incident(Base, TimeStampMixin, ProjectMixin):
     notifications_group = relationship("Group", foreign_keys=[notifications_group_id])
 
     summary = Column(String, nullable=True)
+    external_reference_url = Column(String, nullable=True)
 
     @hybrid_property
     def total_cost(self):
@@ -288,6 +289,7 @@ class IncidentBase(DispatchBase):
     resolution: str | None = None
     status: IncidentStatus | None = None
     visibility: Visibility | None = None
+    external_reference_url: str | None = None
 
     @field_validator("title")
     @classmethod
@@ -355,6 +357,7 @@ class IncidentReadMinimal(IncidentBase):
     tasks: list[TaskReadMinimal] | None = []
     total_cost: float | None = None
     cases: list[CaseReadBasic] | None = []
+    external_reference_url: str | None = None
 
 
 class IncidentUpdate(IncidentBase):
@@ -433,6 +436,7 @@ class IncidentRead(IncidentBase):
     ticket: TicketRead | None = None
     total_cost: float | None = None
     workflow_instances: list[WorkflowInstanceRead] | None = []
+    external_reference_url: str | None = None
 
 
 class IncidentExpandedPagination(Pagination):
