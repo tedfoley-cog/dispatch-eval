@@ -223,6 +223,7 @@ class Incident(Base, TimeStampMixin, ProjectMixin):
     notifications_group = relationship("Group", foreign_keys=[notifications_group_id])
 
     summary = Column(String, nullable=True)
+    external_reference_url = Column(String, nullable=True)
 
     @hybrid_property
     def total_cost(self):
@@ -288,6 +289,7 @@ class IncidentBase(DispatchBase):
     resolution: str | None = None
     status: IncidentStatus | None = None
     visibility: Visibility | None = None
+    external_reference_url: str | None = None
 
     @field_validator("title")
     @classmethod
@@ -351,6 +353,7 @@ class IncidentReadMinimal(IncidentBase):
     stable_at: datetime | None = None
     storage: StorageRead | None = None
     summary: str | None = None
+    external_reference_url: str | None = None
     tags: list[TagRead] | None = []
     tasks: list[TaskReadMinimal] | None = []
     total_cost: float | None = None
@@ -427,6 +430,7 @@ class IncidentRead(IncidentBase):
     stable_at: datetime | None = None
     storage: StorageRead | None = None
     summary: str | None = None
+    external_reference_url: str | None = None
     tags: list[TagRead] | None = []
     tasks: list[TaskRead] | None = []
     terms: list[TermRead] | None = []
