@@ -806,8 +806,8 @@ def restricted_incident_filter(query: orm.Query, current_user: DispatchUser, rol
     if role == UserRoles.member:
         # We filter out restricted incidents for users with a member role if the user is not an incident participant
         query = (
-            query.join(Participant, Incident.id == Participant.incident_id)
-            .join(IndividualContact)
+            query.outerjoin(Participant, Incident.id == Participant.incident_id)
+            .outerjoin(IndividualContact)
             .filter(
                 or_(
                     Incident.visibility == Visibility.open,
@@ -823,8 +823,8 @@ def restricted_case_filter(query: orm.Query, current_user: DispatchUser, role: U
     if role == UserRoles.member:
         # We filter out restricted cases for users with a member role if the user is not a case participant
         query = (
-            query.join(Participant, Case.id == Participant.case_id)
-            .join(IndividualContact)
+            query.outerjoin(Participant, Case.id == Participant.case_id)
+            .outerjoin(IndividualContact)
             .filter(
                 or_(
                     Case.visibility == Visibility.open,
