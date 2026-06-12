@@ -9,6 +9,7 @@ import logging
 from datetime import datetime, timedelta
 
 from pydantic import ValidationError
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from dispatch.case import service as case_service
@@ -117,6 +118,27 @@ def get_all_by_status(
         db_session.query(Incident)
         .filter(Incident.status == status)
         .filter(Incident.project_id == project_id)
+        .all()
+    )
+
+
+def get_open_count_per_project(*, db_session: Session) -> list[tuple[int, str, int]]:
+    """Returns the count of open incidents grouped by project.
+
+    An incident is considered open when its status is not closed.
+    Returns a list of (project_id, project_name, count) tuples.
+    """
+    from dispatch.project.models import Project
+
+    return (
+        db_session.query(
+            Project.id,
+            Project.name,
+            func.count(Incident.id),
+        )
+        .join(Incident, Incident.project_id == Project.id)
+        .filter(Incident.status != IncidentStatus.closed)
+        .group_by(Project.id, Project.name)
         .all()
     )
 
