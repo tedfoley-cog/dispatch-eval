@@ -196,6 +196,7 @@ def create(*, db_session: Session, incident_in: IncidentCreate) -> Incident:
     # We create the incident
     incident = Incident(
         description=incident_in.description,
+        external_reference_url=incident_in.external_reference_url,
         incident_priority=incident_priority,
         incident_severity=incident_severity,
         incident_type=incident_type,
