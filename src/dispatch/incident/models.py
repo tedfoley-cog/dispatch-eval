@@ -447,3 +447,17 @@ class IncidentPagination(Pagination):
     """Pydantic model for paginated incident results."""
 
     items: list[IncidentReadMinimal] = []
+
+
+class OpenIncidentCountPerProject(DispatchBase):
+    """Count of open incidents for a single project."""
+
+    project_id: int
+    project_name: str
+    count: int
+
+
+class OpenIncidentCountResponse(DispatchBase):
+    """Response model for open incident counts grouped by project."""
+
+    items: list[OpenIncidentCountPerProject] = []
