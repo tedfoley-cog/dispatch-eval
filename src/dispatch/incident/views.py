@@ -51,8 +51,10 @@ from .models import (
     IncidentPagination,
     IncidentRead,
     IncidentUpdate,
+    OpenIncidentCountResponse,
+    ProjectOpenIncidentCount,
 )
-from .service import create, delete, get, update
+from .service import create, delete, get, get_open_incident_count_per_project, update
 
 log = logging.getLogger(__name__)
 
@@ -520,6 +522,27 @@ def delete_custom_event(
         event_uuid=event_uuid,
         organization_slug=organization,
     )
+
+
+@router.get(
+    "/metrics/open-count",
+    response_model=OpenIncidentCountResponse,
+    summary="Retrieves the count of open incidents per project.",
+)
+def get_open_incident_count(
+    db_session: DbSession,
+):
+    """Returns the count of open (non-closed) incidents grouped by project."""
+    rows = get_open_incident_count_per_project(db_session=db_session)
+    items = [
+        ProjectOpenIncidentCount(
+            project_id=project_id,
+            project_name=project_name,
+            count=count,
+        )
+        for project_id, project_name, count in rows
+    ]
+    return OpenIncidentCountResponse(items=items)
 
 
 def get_month_range(relative):
